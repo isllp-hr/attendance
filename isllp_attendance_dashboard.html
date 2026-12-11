@@ -949,18 +949,6 @@
       line-height: 1.35;
     }
 
-    .user-session-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 500;
-    }
   </style>
 </head>
 <body>
@@ -979,7 +967,7 @@
         <form id="loginForm" autocomplete="on">
           <div class="auth-field">
             <label for="loginEmail">Email ID</label>
-            <input type="email" id="loginEmail" class="auth-input" placeholder="name@dhanpurna.net" required autocomplete="username" />
+            <input type="email" id="loginEmail" class="auth-input" placeholder="Enter your email ID" required autocomplete="username" />
           </div>
           <div class="auth-field">
             <label for="loginPassword">Password</label>
@@ -1056,15 +1044,11 @@
         </div>
       </div>
       <div class="banner-actions">
-        <span class="user-session-pill" id="sessionUserBadge">👤 Signed in</span>
         <button class="btn btn-glass" id="toggleUploadBtn" type="button">
           <span>📂</span> Upload Raw Excel
         </button>
         <button class="btn btn-primary-white" id="downloadExcelBtn" type="button">
           <span>⬇️</span> Download Organized Sheet (.xlsx)
-        </button>
-        <button class="btn btn-glass" id="headerChangePwBtn" type="button">
-          <span>🔑</span> Change Password
         </button>
         <button class="btn btn-glass" id="logoutBtn" type="button">
           <span>🚪</span> Sign Out
@@ -2265,10 +2249,9 @@
       }
     }
 
-    function bootDashboardForUser(email) {
+    function bootDashboardForUser() {
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appShell').style.display = 'block';
-      document.getElementById('sessionUserBadge').textContent = '👤 ' + email;
       if (!dashboardBooted) {
         populateFilters();
         renderDashboard();
@@ -2404,15 +2387,8 @@
       document.getElementById('newPasswordInput').value = '';
       document.getElementById('confirmPasswordInput').value = '';
       switchAuthView('login');
-      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginEmail').value = '';
       showAuthAlert('Password updated successfully! Sign in with your new password.', 'success');
-    });
-
-    document.getElementById('headerChangePwBtn').addEventListener('click', () => {
-      const currentEmail = sessionStorage.getItem(SESSION_STORAGE_KEY) || '';
-      document.getElementById('appShell').style.display = 'none';
-      document.getElementById('authScreen').style.display = 'flex';
-      switchAuthView('otp', currentEmail);
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
