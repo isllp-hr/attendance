@@ -2120,8 +2120,13 @@
 
     // Authentication & OTP Password Management
     const DEFAULT_AUTH_HASHES = {
-      'admin@dhanpurna.net': '1282e8cec56a46e0acf2f60882d46542b16f221ca0f7c52b6b780c5e8ae51dca',
-      'bci@dhanpurna.net': 'd9ab0bc2316b642fc1cb5d4f8cd40e8bf69291274d270c79ba3b40f540b811c7'
+      'admin@dhanpurna.net': [
+        '1282e8cec56a46e0acf2f60882d46542b16f221ca0f7c52b6b780c5e8ae51dca',
+        'e0b6d6303bc268f18752184ac26f8b3163bb0c9377d736a5e3018db1035db821'
+      ],
+      'bci@dhanpurna.net': [
+        'd9ab0bc2316b642fc1cb5d4f8cd40e8bf69291274d270c79ba3b40f540b811c7'
+      ]
     };
     const PW_STORAGE_KEY = 'isllp_auth_passwords_v1';
     const SESSION_STORAGE_KEY = 'isllp_auth_session_v1';
@@ -2321,8 +2326,10 @@
         showAuthAlert('Invalid Email ID or Password.', 'error');
         return;
       }
+      const expected = pwMap[email];
       const computed = sha256Hex(`${email}:${password}`);
-      if (computed !== pwMap[email]) {
+      const isValid = Array.isArray(expected) ? expected.includes(computed) : computed === expected;
+      if (!isValid) {
         showAuthAlert('Invalid Email ID or Password.', 'error');
         return;
       }
