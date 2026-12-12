@@ -1088,7 +1088,7 @@
           <span class="schema-pill">Absent ✓</span>
           <span class="schema-pill">Late Deduction ✓</span>
           <span class="schema-pill">Earned Comp Off ✓</span>
-          <span class="schema-pill">Given Comp Off ✓</span>
+          <span class="schema-pill">Comp off(CO) ✓</span>
           <span class="schema-pill">Weekly Off ✓</span>
           <span class="schema-pill">Holiday ✓</span>
           <span class="schema-pill">OT / OD / WFH ✓</span>
@@ -1162,7 +1162,7 @@
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-icon bg-orange-soft">🎁</span> Comp Off</div>
         <div class="kpi-value c-orange" id="kpiCompOff">0</div>
-        <div class="kpi-sub" id="kpiCompSub">Given CO (Earned: 0)</div>
+        <div class="kpi-sub" id="kpiCompSub">Comp off(CO) (Earned: 0)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-icon bg-blue-soft">📈</span> Attendance %</div>
@@ -1485,7 +1485,7 @@
       document.getElementById('kpiAbsent').textContent = fmtNum(totals.ab);
       document.getElementById('kpiLate').textContent = fmtNum(totals.ld);
       document.getElementById('kpiCompOff').textContent = fmtNum(totals.gc);
-      document.getElementById('kpiCompSub').textContent = `Given CO (Earned: ${fmtNum(totals.ec)})`;
+      document.getElementById('kpiCompSub').textContent = `Comp off(CO) (Earned: ${fmtNum(totals.ec)})`;
       document.getElementById('kpiRate').textContent = rateStr;
 
       // Profile Progress Bar
@@ -1653,7 +1653,7 @@
         { key: 'ab', label: 'Absent' },
         { key: 'ld', label: 'Late Deduction' },
         { key: 'ec', label: 'Earned Comp Off' },
-        { key: 'gc', label: 'Given Comp Off' },
+        { key: 'gc', label: 'Comp off(CO)' },
         { key: 'wo', label: 'Weekly Off' },
         { key: 'hl', label: 'Holiday' },
         { key: 'ot', label: 'OT (On Tour)' },
@@ -1686,7 +1686,7 @@
         ['Absent', fmtNum(totals.ab)],
         ['Late Deduction', fmtNum(totals.ld)],
         ['Earned Comp Off', fmtNum(totals.ec)],
-        ['Given Comp Off', fmtNum(totals.gc)],
+        ['Comp off(CO)', fmtNum(totals.gc)],
         ['Comp Off Balance', fmtNum(coBalance)],
         ['Weekly Off', fmtNum(totals.wo)],
         ['Holiday', fmtNum(totals.hl)],
@@ -1727,7 +1727,7 @@
         { key: 'ab', label: 'Absent' },
         { key: 'ld', label: 'Late Ded.' },
         { key: 'ec', label: 'Earned CO' },
-        { key: 'gc', label: 'Given CO' },
+        { key: 'gc', label: 'Comp off(CO)' },
         { key: 'wo', label: 'Weekly Off' },
         { key: 'hl', label: 'Holiday' },
         { key: 'ot', label: 'OT' },
@@ -1827,7 +1827,7 @@
         'Absent': r.ab,
         'Late Deduction': r.ld,
         'Earned Comp Off': r.ec,
-        'Given Comp Off': r.gc,
+        'Comp off(CO)': r.gc,
         'Weekly Off': r.wo,
         'Holiday': r.hl,
         'OT': r.ot,
@@ -1849,7 +1849,7 @@
             'Emp Code': r.c, 'Employee Name': r.n, 'Designation': r.d,
             'Location': r.l, 'Team / Unit': r.t, 'Active Months': 0,
             'Present': 0, 'Leave': 0, 'LWP': 0, 'Absent': 0,
-            'Earned Comp Off': 0, 'Given Comp Off': 0, 'OT': 0, 'Total Earning Days': 0
+            'Earned Comp Off': 0, 'Comp off(CO)': 0, 'OT': 0, 'Total Earning Days': 0
           });
         }
         const e = empAggMap.get(k);
@@ -1859,7 +1859,7 @@
         e['LWP'] += r.lwp;
         e['Absent'] += r.ab;
         e['Earned Comp Off'] += r.ec;
-        e['Given Comp Off'] += r.gc;
+        e['Comp off(CO)'] += r.gc;
         e['OT'] += r.ot;
         e['Total Earning Days'] += r.ed;
       });
@@ -1922,7 +1922,7 @@
               ab: Number(row[idx('absent')] || 0),
               ld: Number(row[idx('late deduction')] || 0),
               ec: Number(row[idx('earned comp off')] || 0),
-              gc: Number(row[idx('given comp off')] || 0),
+              gc: Number((idx('comp off(co)') >= 0 ? row[idx('comp off(co)')] : row[idx('given comp off')]) || 0),
               wo: Number(row[idx('weekly off')] || 0),
               hl: Number(row[idx('holiday')] || 0),
               ot: Number(row[idx('ot')] || 0),
