@@ -1044,6 +1044,9 @@
         </div>
       </div>
       <div class="banner-actions">
+        <button class="btn btn-glass" id="toggleUploadBtn" type="button">
+          <span>📂</span> Upload Raw Excel
+        </button>
         <button class="btn btn-primary-white" id="downloadExcelBtn" type="button">
           <span>⬇️</span> Download Organized Sheet (.xlsx)
         </button>
@@ -1052,6 +1055,46 @@
         </button>
       </div>
     </header>
+
+    <!-- Collapsible Raw File Upload & Schema Drawer -->
+    <section class="upload-drawer collapsed" id="uploadDrawer">
+      <div class="upload-header-bar">
+        <div class="upload-status-text">
+          <span class="status-dot"></span>
+          <strong id="loadedFileName">Loaded: 1. ISLLP-Attendance April'26.xlsx</strong>
+          <span id="loadedSummaryInline">(Apr-26 to Oct-26 · All Locations Auto-Organized)</span>
+        </div>
+        <button class="file-choose-btn" id="drawerExpandBtn" type="button">Upload New File / View Schema</button>
+      </div>
+      <div class="upload-body" id="dropZone">
+        <div class="drop-prompt">
+          <span>Drop your raw month-wise ISLLP Excel attendance file (.xlsx / .xls / .csv) here, or</span>
+          <label class="file-choose-btn" for="excelFileInput">Choose File</label>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none" />
+        </div>
+        <div class="sheet-meta-info" id="sheetMetaDetail">
+          Automatically detects department sections (Guwahati Office, GUCL Team, Maintenance, 11-City, Electrical/RDSS, Casual Staff, NTPL Kolkata), backfills missing employee codes/locations across sheets, and ignores legend notes.
+        </div>
+        <div class="schema-pills">
+          <span class="schema-pill">Employee Code ✓</span>
+          <span class="schema-pill">Employee Name ✓</span>
+          <span class="schema-pill">Designation ✓</span>
+          <span class="schema-pill">Location ✓</span>
+          <span class="schema-pill">Team / Unit ✓</span>
+          <span class="schema-pill">Month ✓</span>
+          <span class="schema-pill">Present ✓</span>
+          <span class="schema-pill">Leave ✓</span>
+          <span class="schema-pill">LWP ✓</span>
+          <span class="schema-pill">Absent ✓</span>
+          <span class="schema-pill">Late Deduction ✓</span>
+          <span class="schema-pill">Earned Comp Off ✓</span>
+          <span class="schema-pill">Comp off(CO) ✓</span>
+          <span class="schema-pill">Weekly Off ✓</span>
+          <span class="schema-pill">Holiday ✓</span>
+          <span class="schema-pill">OT / OD / WFH ✓</span>
+        </div>
+      </div>
+    </section>
 
     <!-- Search & Filter Bar -->
     <section class="filter-card">
@@ -1297,6 +1340,7 @@
       const shortDash = first === last ? first : `${first} – ${last}`;
 
       document.getElementById('headerSubtitle').textContent = `Executive Analytics View · ${longRange}`;
+      document.getElementById('loadedSummaryInline').textContent = `(${shortRange} · All Locations Auto-Organized)`;
       document.getElementById('trendSubtitle').textContent = shortRange;
       document.getElementById('breakdownSubtitle').textContent = `${shortDash} Breakdown`;
     }
@@ -2094,6 +2138,38 @@
     });
 
     document.getElementById('downloadExcelBtn').addEventListener('click', exportOrganizedWorkbook);
+
+    const drawer = document.getElementById('uploadDrawer');
+    const toggleDrawer = () => drawer.classList.toggle('collapsed');
+    document.getElementById('toggleUploadBtn').addEventListener('click', toggleDrawer);
+    document.getElementById('drawerExpandBtn').addEventListener('click', toggleDrawer);
+
+    const fileInput = document.getElementById('excelFileInput');
+    fileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        const wb = XLSX.read(evt.target.result, { type: 'array' });
+        parseUploadedWorkbook(wb, file.name);
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    drawer.addEventListener('dragover', e => { e.preventDefault(); drawer.classList.add('dragover'); });
+    drawer.addEventListener('dragleave', () => drawer.classList.remove('dragover'));
+    drawer.addEventListener('drop', e => {
+      e.preventDefault();
+      drawer.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        const wb = XLSX.read(evt.target.result, { type: 'array' });
+        parseUploadedWorkbook(wb, file.name);
+      };
+      reader.readAsArrayBuffer(file);
+    });
 
     // Authentication & OTP Password Management
     const DEFAULT_AUTH_HASHES = {
